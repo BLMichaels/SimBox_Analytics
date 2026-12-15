@@ -7,7 +7,9 @@ import {
   funnelFromSessions,
   hourMix,
   kpisFromSessions,
+  eventLabel,
   sessionLocalClock,
+  sessionPeople,
   sessionTimeline,
   siteCohorts,
   stepLine,
@@ -309,5 +311,47 @@ describe("cardiacMetricsFromEvents", () => {
     expect(metrics.compression?.pauseCount).toBe(4);
     expect(stepLine(rows[0]!)).toContain("Epinephrine");
     expect(stepLine(rows[1]!)).toContain("4 pauses");
+  });
+});
+
+describe("sessionPeople", () => {
+  it("ties a monitor room code to the people who registered", () => {
+    const rows = [
+      event({
+        id: "r1",
+        session_id: "L58SLS",
+        event_type: "case_checkpoint",
+        occurred_at: "2026-12-15T15:00:00.000Z",
+        metadata: {
+          kind: "roster",
+          personName: "Ada Facilitator",
+          personEmail: "ada@hospital.org",
+          personRole: "facilitator",
+          personCity: "Boston",
+          personRegion: "MA",
+          personHospital: "Boston Children's",
+          participantCount: 6,
+        },
+      }),
+      event({
+        id: "r2",
+        session_id: "L58SLS",
+        event_type: "case_checkpoint",
+        occurred_at: "2026-12-15T15:01:00.000Z",
+        metadata: {
+          kind: "monitor",
+          action: "simulation_started",
+          rhythm: "sinus",
+          hr: 135,
+        },
+      }),
+    ];
+    const people = sessionPeople(rows);
+    expect(people).toHaveLength(1);
+    expect(people[0]?.hospital).toBe("Boston Children's");
+    expect(people[0]?.participants).toBe(6);
+    expect(eventLabel("case_checkpoint", rows[0]!)).toBe("Person registered");
+    expect(eventLabel("case_checkpoint", rows[1]!)).toBe("Simulation started");
+    expect(stepLine(rows[1]!)).toContain("HR 135");
   });
 });

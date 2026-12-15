@@ -12,10 +12,25 @@ export function metaNumber(row: CaseEventRecord, key: string): number | null {
 }
 
 export function eventLabel(type: string, row?: CaseEventRecord): string {
-  if (row && type === "case_checkpoint") {
+  if (row && (type === "case_checkpoint" || type === "case_started" || type === "case_exited")) {
     const kind = metaString(row, "kind");
     if (kind === "action") return "Clinical action";
     if (kind === "compression") return "Compressions";
+    if (kind === "roster") return "Person registered";
+    if (kind === "monitor") {
+      const action = metaString(row, "action");
+      if (action === "simulation_started") return "Simulation started";
+      if (action === "vitals") return "Monitor updated";
+      if (action === "standby") return "Monitor on standby";
+      if (action === "preset") return "Preset chosen";
+      if (action === "rhythm") return "Rhythm changed";
+      if (action === "step") return "Case step";
+      if (action === "nibp") return "NIBP cycled";
+      if (action === "silence") return "Alarms silenced";
+      if (action === "opened") return "Screen opened";
+      if (action === "exited") return "Left the monitor";
+      return "Monitor action";
+    }
   }
   switch (type) {
     case "case_started":
@@ -108,8 +123,97 @@ export function hospitalConfidenceLabel(confidence: string): string {
   return confidence ? confidence : "—";
 }
 
+export type SessionPerson = {
+  name: string;
+  email: string;
+  role: string;
+  city: string;
+  region: string;
+  hospital: string;
+  participants: number | null;
+  at: string;
+};
+
+export function sessionPeople(events: CaseEventRecord[]): SessionPerson[] {
+  const seen = new Set<string>();
+  const out: SessionPerson[] = [];
+  const ordered = [...events].sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
+  for (const row of ordered) {
+    if (metaString(row, "kind") !== "roster") continue;
+    const email = metaString(row, "personEmail").toLowerCase();
+    const name = metaString(row, "personName");
+    const key = `${email}|${metaString(row, "personRole")}` || `${name}|${row.occurred_at}`;
+    if (!email && !name) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      name: name || email,
+      email,
+      role: metaString(row, "personRole"),
+      city: metaString(row, "personCity"),
+      region: metaString(row, "personRegion"),
+      hospital: metaString(row, "personHospital"),
+      participants: metaNumber(row, "participantCount"),
+      at: row.occurred_at,
+    });
+  }
+  return out;
+}
+
 export function stepLine(row: CaseEventRecord): string {
   const kind = metaString(row, "kind");
+  if (kind === "roster") {
+    const who = metaString(row, "personName") || metaString(row, "personEmail") || "Person";
+    const role = metaString(row, "personRole");
+    const hospital = metaString(row, "personHospital");
+    const count = metaNumber(row, "participantCount");
+    const bits = [who];
+    if (role) bits.push(role);
+    if (hospital) bits.push(hospital);
+    if (count != null) bits.push(`${count} participant${count === 1 ? "" : "s"}`);
+    return bits.join(" · ");
+  }
+  if (kind === "monitor") {
+    const action = metaString(row, "action");
+    const labels: Record<string, string> = {
+      simulation_started: "Simulation started",
+      vitals: "Vitals",
+      standby: "Standby",
+      preset: "Preset",
+      rhythm: "Rhythm",
+      step: "Case step",
+      nibp: "NIBP",
+      silence: "Alarms silenced",
+      opened: "Opened",
+      exited: "Left",
+    };
+    const bits = [labels[action] || action || "Monitor"];
+    const preset = metaString(row, "preset");
+    const rhythm = metaString(row, "rhythm");
+    const stepName = metaString(row, "stepName");
+    const stepAct = metaString(row, "stepAct");
+    if (preset) bits.push(preset);
+    if (rhythm) bits.push(rhythm);
+    if (action === "vitals" || action === "simulation_started" || action === "standby") {
+      const hr = metaNumber(row, "hr");
+      const spo2 = metaNumber(row, "spo2");
+      const sys = metaNumber(row, "sys");
+      const dia = metaNumber(row, "dia");
+      const rr = metaNumber(row, "rr");
+      const etco2 = metaNumber(row, "etco2");
+      const temp = metaNumber(row, "tempF");
+      if (hr != null) bits.push(`HR ${hr}`);
+      if (spo2 != null) bits.push(`SpO2 ${spo2}`);
+      if (sys != null && dia != null) bits.push(`BP ${sys}/${dia}`);
+      if (rr != null) bits.push(`RR ${rr}`);
+      if (etco2 != null) bits.push(`EtCO2 ${etco2}`);
+      if (temp != null) bits.push(`${temp}°F`);
+    }
+    if (stepName) bits.push(stepAct ? `${stepAct}: ${stepName}` : stepName);
+    const who = metaString(row, "personEmail");
+    if (who) bits.push(who);
+    return bits.join(" · ");
+  }
   if (kind === "action") {
     const label = metaString(row, "label") || metaString(row, "action") || "Action";
     const clock = metaString(row, "clock");

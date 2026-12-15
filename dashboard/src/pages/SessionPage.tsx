@@ -17,6 +17,7 @@ import {
   metaString,
   outcomeLabel,
   sessionCsvRow,
+  sessionPeople,
   sessionTimeline,
   stepLine,
   summarizeSessions,
@@ -54,6 +55,7 @@ export function SessionPage() {
   }, [load]);
 
   const summary = useMemo(() => summarizeSessions(rows)[0] ?? null, [rows]);
+  const people = useMemo(() => sessionPeople(rows), [rows]);
   const timeline = useMemo(() => sessionTimeline(rows), [rows]);
   const cardiac = useMemo(() => cardiacMetricsFromEvents(rows), [rows]);
   const loc = useMemo(() => {
@@ -125,7 +127,9 @@ export function SessionPage() {
 
       <header className="mt-4 border-b border-ink pb-5">
         <p className="text-[11px] font-medium tracking-[0.18em] text-teal uppercase">Session dossier</p>
-        <h1 className="font-serif mt-1 text-3xl text-ink">Anonymous session</h1>
+        <h1 className="font-serif mt-1 text-3xl text-ink">
+          {people.length ? `Session ${sessionId}` : "Anonymous session"}
+        </h1>
         <p className="mt-2 font-mono text-xs break-all text-ink-soft">{sessionId}</p>
         {summary ? (
           <p className="mt-3 max-w-2xl text-sm text-ink-soft">
@@ -212,10 +216,52 @@ export function SessionPage() {
                   value={dash(summary?.hospitalFacilityId || loc?.hospitalFacilityId || "")}
                 />
                 <Fact label="Network org" value={dash(summary?.networkOrg || loc?.networkOrg || "")} />
-                <Fact label="User identity" value="Not collected" />
+                <Fact
+                  label="User identity"
+                  value={people.length ? `${people.length} registered` : "Not collected"}
+                />
               </dl>
             </article>
           </section>
+
+          {people.length ? (
+            <section className="mt-8">
+              <h2 className="font-serif text-2xl text-ink">People in this session</h2>
+              <p className="mt-1 text-sm text-ink-soft">
+                Recorded before the monitor opened. The session code is the room code, so these people stay tied to this simulation.
+              </p>
+              <div className="mt-4 overflow-x-auto border border-line">
+                <table className="w-full text-left text-sm">
+                  <thead className="bg-card text-[11px] tracking-[0.12em] text-ink-soft uppercase">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Name</th>
+                      <th className="px-3 py-2 font-medium">Email</th>
+                      <th className="px-3 py-2 font-medium">Role</th>
+                      <th className="px-3 py-2 font-medium">Hospital</th>
+                      <th className="px-3 py-2 font-medium">City</th>
+                      <th className="px-3 py-2 font-medium">State</th>
+                      <th className="px-3 py-2 font-medium">Participants</th>
+                      <th className="px-3 py-2 font-medium">Registered</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {people.map((person) => (
+                      <tr key={`${person.email}-${person.role}`} className="border-t border-line">
+                        <td className="px-3 py-2">{person.name}</td>
+                        <td className="px-3 py-2">{person.email || "—"}</td>
+                        <td className="px-3 py-2 capitalize">{person.role || "—"}</td>
+                        <td className="px-3 py-2">{person.hospital || "—"}</td>
+                        <td className="px-3 py-2">{person.city || "—"}</td>
+                        <td className="px-3 py-2">{person.region || "—"}</td>
+                        <td className="px-3 py-2">{person.participants ?? "—"}</td>
+                        <td className="px-3 py-2">{formatLocalPrecise(person.at)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ) : null}
 
           <section className="mt-8">
             <h2 className="font-serif text-2xl text-ink">Action progression</h2>
