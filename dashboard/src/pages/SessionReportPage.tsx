@@ -126,7 +126,7 @@ export function SessionReportPage() {
             <h2 className="text-[11px] font-medium tracking-[0.14em] text-ink-soft uppercase">Facilitator</h2>
             {facilitator ? (
               <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                <Fact label="Name" value={facilitator.name} />
+                {facilitator.name ? <Fact label="Name" value={facilitator.name} /> : null}
                 <Fact label="Email" value={facilitator.email || "—"} />
                 {facilitator.city ? <Fact label="City" value={facilitator.city} /> : null}
                 {facilitator.region ? <Fact label="State" value={facilitator.region} /> : null}
@@ -138,7 +138,7 @@ export function SessionReportPage() {
               </dl>
             ) : (
               <p className="mt-3 text-sm text-ink-soft">
-                This session has no facilitator record. Interactive Monitor sessions record a name, email, and
+                This session has no facilitator record. Interactive Monitor sessions record an email and
                 participant count before the monitor opens.
               </p>
             )}

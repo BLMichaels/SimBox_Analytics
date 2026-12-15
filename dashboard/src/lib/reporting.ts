@@ -152,7 +152,7 @@ export function sessionPeople(events: CaseEventRecord[]): SessionPerson[] {
     if (seen.has(key)) continue;
     seen.add(key);
     out.push({
-      name: name || email,
+      name,
       email,
       role: metaString(row, "personRole"),
       city: metaString(row, "personCity"),

@@ -242,7 +242,7 @@ export function SessionPage() {
                 <table className="w-full text-left text-sm">
                   <thead className="bg-card text-[11px] tracking-[0.12em] text-ink-soft uppercase">
                     <tr>
-                      <th className="px-3 py-2 font-medium">Name</th>
+                      {people.some((person) => person.name) ? <th className="px-3 py-2 font-medium">Name</th> : null}
                       <th className="px-3 py-2 font-medium">Email</th>
                       <th className="px-3 py-2 font-medium">Hospital/Agency/Institution</th>
                       <th className="px-3 py-2 font-medium">City</th>
@@ -254,7 +254,7 @@ export function SessionPage() {
                   <tbody>
                     {people.map((person) => (
                       <tr key={`${person.email}-${person.role}`} className="border-t border-line">
-                        <td className="px-3 py-2">{person.name}</td>
+                        {people.some((person) => person.name) ? <td className="px-3 py-2">{person.name}</td> : null}
                         <td className="px-3 py-2">{person.email || "—"}</td>
                         <td className="px-3 py-2">{person.organization || "—"}</td>
                         <td className="px-3 py-2">{person.city || "—"}</td>
