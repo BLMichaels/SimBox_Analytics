@@ -236,7 +236,7 @@ export function SessionPage() {
                     <tr>
                       <th className="px-3 py-2 font-medium">Name</th>
                       <th className="px-3 py-2 font-medium">Email</th>
-                      <th className="px-3 py-2 font-medium">Organization</th>
+                      <th className="px-3 py-2 font-medium">Hospital/Agency/Institution</th>
                       <th className="px-3 py-2 font-medium">City</th>
                       <th className="px-3 py-2 font-medium">State</th>
                       <th className="px-3 py-2 font-medium">Participants</th>
