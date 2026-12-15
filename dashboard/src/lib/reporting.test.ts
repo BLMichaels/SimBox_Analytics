@@ -329,7 +329,8 @@ describe("sessionPeople", () => {
           personRole: "facilitator",
           personCity: "Boston",
           personRegion: "MA",
-          personHospital: "Boston Children's",
+          personOrgType: "hospital",
+          personOrganization: "Boston Children's",
           participantCount: 6,
         },
       }),
@@ -348,7 +349,7 @@ describe("sessionPeople", () => {
     ];
     const people = sessionPeople(rows);
     expect(people).toHaveLength(1);
-    expect(people[0]?.hospital).toBe("Boston Children's");
+    expect(people[0]?.organization).toBe("Hospital · Boston Children's");
     expect(people[0]?.participants).toBe(6);
     expect(eventLabel("case_checkpoint", rows[0]!)).toBe("Person registered");
     expect(eventLabel("case_checkpoint", rows[1]!)).toBe("Simulation started");

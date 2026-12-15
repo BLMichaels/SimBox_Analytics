@@ -123,6 +123,23 @@ export function hospitalConfidenceLabel(confidence: string): string {
   return confidence ? confidence : "—";
 }
 
+const ORG_TYPE_LABELS: Record<string, string> = {
+  hospital: "Hospital",
+  academic: "Academic institution",
+  ems: "EMS agency",
+  urgent_care: "Urgent care",
+  other: "Other organization",
+  unaffiliated: "Not affiliated",
+};
+
+export function organizationLine(row: CaseEventRecord): string {
+  const type = ORG_TYPE_LABELS[metaString(row, "personOrgType")] || "";
+  const name = metaString(row, "personOrganization") || metaString(row, "personHospital");
+  if (metaString(row, "personOrgType") === "unaffiliated") return "Not affiliated";
+  if (type && name) return `${type} · ${name}`;
+  return name || type;
+}
+
 export type SessionPerson = {
   name: string;
   email: string;
@@ -130,6 +147,7 @@ export type SessionPerson = {
   city: string;
   region: string;
   hospital: string;
+  organization: string;
   participants: number | null;
   at: string;
 };
@@ -152,7 +170,8 @@ export function sessionPeople(events: CaseEventRecord[]): SessionPerson[] {
       role: metaString(row, "personRole"),
       city: metaString(row, "personCity"),
       region: metaString(row, "personRegion"),
-      hospital: metaString(row, "personHospital"),
+      hospital: metaString(row, "personOrganization") || metaString(row, "personHospital"),
+      organization: organizationLine(row),
       participants: metaNumber(row, "participantCount"),
       at: row.occurred_at,
     });
@@ -164,12 +183,10 @@ export function stepLine(row: CaseEventRecord): string {
   const kind = metaString(row, "kind");
   if (kind === "roster") {
     const who = metaString(row, "personName") || metaString(row, "personEmail") || "Person";
-    const role = metaString(row, "personRole");
-    const hospital = metaString(row, "personHospital");
+    const organization = organizationLine(row);
     const count = metaNumber(row, "participantCount");
     const bits = [who];
-    if (role) bits.push(role);
-    if (hospital) bits.push(hospital);
+    if (organization) bits.push(organization);
     if (count != null) bits.push(`${count} participant${count === 1 ? "" : "s"}`);
     return bits.join(" · ");
   }

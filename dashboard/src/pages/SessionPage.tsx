@@ -226,9 +226,9 @@ export function SessionPage() {
 
           {people.length ? (
             <section className="mt-8">
-              <h2 className="font-serif text-2xl text-ink">People in this session</h2>
+              <h2 className="font-serif text-2xl text-ink">Facilitator</h2>
               <p className="mt-1 text-sm text-ink-soft">
-                Recorded before the monitor opened. The session code is the room code, so these people stay tied to this simulation.
+                Recorded before the monitor opened. Participants join with the same session code and are not listed here.
               </p>
               <div className="mt-4 overflow-x-auto border border-line">
                 <table className="w-full text-left text-sm">
@@ -236,8 +236,7 @@ export function SessionPage() {
                     <tr>
                       <th className="px-3 py-2 font-medium">Name</th>
                       <th className="px-3 py-2 font-medium">Email</th>
-                      <th className="px-3 py-2 font-medium">Role</th>
-                      <th className="px-3 py-2 font-medium">Hospital</th>
+                      <th className="px-3 py-2 font-medium">Organization</th>
                       <th className="px-3 py-2 font-medium">City</th>
                       <th className="px-3 py-2 font-medium">State</th>
                       <th className="px-3 py-2 font-medium">Participants</th>
@@ -249,8 +248,7 @@ export function SessionPage() {
                       <tr key={`${person.email}-${person.role}`} className="border-t border-line">
                         <td className="px-3 py-2">{person.name}</td>
                         <td className="px-3 py-2">{person.email || "—"}</td>
-                        <td className="px-3 py-2 capitalize">{person.role || "—"}</td>
-                        <td className="px-3 py-2">{person.hospital || "—"}</td>
+                        <td className="px-3 py-2">{person.organization || "—"}</td>
                         <td className="px-3 py-2">{person.city || "—"}</td>
                         <td className="px-3 py-2">{person.region || "—"}</td>
                         <td className="px-3 py-2">{person.participants ?? "—"}</td>
