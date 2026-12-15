@@ -259,7 +259,13 @@ export function SessionPage() {
                         <td className="px-3 py-2">{person.organization || "—"}</td>
                         <td className="px-3 py-2">{person.city || "—"}</td>
                         <td className="px-3 py-2">{person.region || "—"}</td>
-                        <td className="px-3 py-2">{person.participants ?? "—"}</td>
+                        <td className="px-3 py-2">
+                          {person.participants == null
+                            ? "—"
+                            : person.participants === 0
+                              ? "0 (I am just testing it out)"
+                              : person.participants}
+                        </td>
                         <td className="px-3 py-2">{formatLocalPrecise(person.at)}</td>
                       </tr>
                     ))}

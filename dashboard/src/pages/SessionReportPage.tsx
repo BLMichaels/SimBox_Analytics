@@ -128,21 +128,18 @@ export function SessionReportPage() {
               <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 <Fact label="Name" value={facilitator.name} />
                 <Fact label="Email" value={facilitator.email || "—"} />
-                <Fact label="City" value={facilitator.city || "—"} />
-                <Fact label="State" value={facilitator.region || "—"} />
-                <Fact label="Hospital/Agency/Institution" value={facilitator.organization || "—"} />
-                <Fact
-                  label="Participants"
-                  value={facilitator.participants == null ? "—" : String(facilitator.participants)}
-                />
+                {facilitator.city ? <Fact label="City" value={facilitator.city} /> : null}
+                {facilitator.region ? <Fact label="State" value={facilitator.region} /> : null}
+                {facilitator.organization ? <Fact label="Hospital/Agency/Institution" value={facilitator.organization} /> : null}
+                <Fact label="Participants" value={participantLabel(facilitator.participants)} />
                 <Fact label="Registered" value={formatLocalPrecise(facilitator.at)} />
                 <Fact label="Session code" value={sessionId} mono />
                 <Fact label="Case" value={summary?.case_name ?? "—"} />
               </dl>
             ) : (
               <p className="mt-3 text-sm text-ink-soft">
-                This session has no facilitator record. Interactive Monitor sessions record a name, email, city,
-                state, organization, and participant count before the monitor opens.
+                This session has no facilitator record. Interactive Monitor sessions record a name, email, and
+                participant count before the monitor opens.
               </p>
             )}
           </section>
@@ -217,6 +214,12 @@ function Fact({ label, value, mono }: { label: string; value: string; mono?: boo
       <dd className={["mt-0.5", mono ? "font-mono text-xs break-all" : ""].join(" ")}>{value}</dd>
     </div>
   );
+}
+
+function participantLabel(count: number | null): string {
+  if (count == null) return "—";
+  if (count === 0) return "0 (I am just testing it out)";
+  return String(count);
 }
 
 function num(value: number | null): string {
