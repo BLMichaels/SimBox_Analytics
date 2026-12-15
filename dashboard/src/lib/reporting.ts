@@ -123,21 +123,8 @@ export function hospitalConfidenceLabel(confidence: string): string {
   return confidence ? confidence : "—";
 }
 
-const ORG_TYPE_LABELS: Record<string, string> = {
-  hospital: "Hospital",
-  academic: "Academic institution",
-  ems: "EMS agency",
-  urgent_care: "Urgent care",
-  other: "Other organization",
-  unaffiliated: "Not affiliated",
-};
-
 export function organizationLine(row: CaseEventRecord): string {
-  const type = ORG_TYPE_LABELS[metaString(row, "personOrgType")] || "";
-  const name = metaString(row, "personOrganization") || metaString(row, "personHospital");
-  if (metaString(row, "personOrgType") === "unaffiliated") return "Not affiliated";
-  if (type && name) return `${type} · ${name}`;
-  return name || type;
+  return metaString(row, "personOrganization") || metaString(row, "personHospital");
 }
 
 export type SessionPerson = {
