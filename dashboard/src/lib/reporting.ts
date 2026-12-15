@@ -17,6 +17,13 @@ export function eventLabel(type: string, row?: CaseEventRecord): string {
     if (kind === "action") return "Clinical action";
     if (kind === "compression") return "Compressions";
     if (kind === "roster") return "Person registered";
+    if (kind === "reach") {
+      const action = metaString(row, "action");
+      if (action === "facilitator_details") return "Facilitator details";
+      if (action === "main_screen") return "Main screen";
+      if (action === "used") return "Used the monitor";
+      return "Reached a screen";
+    }
     if (kind === "monitor") {
       const action = metaString(row, "action");
       if (action === "simulation_started") return "Simulation started";
@@ -166,8 +173,68 @@ export function sessionPeople(events: CaseEventRecord[]): SessionPerson[] {
   return out;
 }
 
+export type MonitorReach = "facilitator_details" | "main_screen" | "used";
+
+const MONITOR_USE_ACTIONS = new Set([
+  "opened",
+  "simulation_started",
+  "vitals",
+  "standby",
+  "preset",
+  "rhythm",
+  "step",
+  "nibp",
+  "silence",
+  "used",
+]);
+
+/** Furthest point a facilitator reached. Later stages replace earlier ones. */
+export function monitorReach(events: CaseEventRecord[]): MonitorReach | null {
+  let details = false;
+  let main = false;
+  let used = false;
+  for (const row of events) {
+    const kind = metaString(row, "kind");
+    const action = metaString(row, "action");
+    if (kind === "reach" && action === "facilitator_details") details = true;
+    if (kind === "reach" && action === "main_screen") main = true;
+    if (kind === "roster") main = true;
+    if (kind === "reach" && action === "used") used = true;
+    if (kind === "monitor" && MONITOR_USE_ACTIONS.has(action)) used = true;
+    if (row.event_type === "case_started" && kind === "monitor") used = true;
+  }
+  if (used) return "used";
+  if (main) return "main_screen";
+  if (details) return "facilitator_details";
+  return null;
+}
+
+export function monitorReachLabel(stage: MonitorReach | null): string {
+  if (stage === "facilitator_details") return "Facilitator details only";
+  if (stage === "main_screen") return "Main screen only";
+  if (stage === "used") return "Used the interactive monitor";
+  return "—";
+}
+
+export function monitorReachCounts(sessions: SessionSummary[]): CountRow[] {
+  const order: MonitorReach[] = ["facilitator_details", "main_screen", "used"];
+  const counts = order.map((stage) => ({
+    label: monitorReachLabel(stage),
+    n: sessions.filter((session) => monitorReach(session.events) === stage).length,
+  }));
+  const total = counts.reduce((sum, row) => sum + row.n, 0) || 1;
+  return counts.map((row) => ({ ...row, pct: row.n / total }));
+}
+
 export function stepLine(row: CaseEventRecord): string {
   const kind = metaString(row, "kind");
+  if (kind === "reach") {
+    const action = metaString(row, "action");
+    if (action === "facilitator_details") return "Opened the facilitator details and did not continue";
+    if (action === "main_screen") return "Reached the main screen";
+    if (action === "used") return "Used the interactive monitor";
+    return "Reached a screen";
+  }
   if (kind === "roster") {
     const who = metaString(row, "personName") || metaString(row, "personEmail") || "Person";
     const organization = organizationLine(row);
@@ -507,6 +574,7 @@ export function sessionCsvRow(s: SessionSummary): Record<string, string | number
     facilitator_state: facilitator?.region ?? "",
     organization: facilitator?.organization ?? "",
     participant_count: facilitator?.participants ?? "",
+    how_far: monitorReach(s.events) ? monitorReachLabel(monitorReach(s.events)) : "",
     case_name: s.case_name,
     case_key: s.case_key,
     started_local: formatLocal(s.started_at),
@@ -603,6 +671,7 @@ export function sessionFullReportRows(events: CaseEventRecord[]): Record<string,
     facilitator_state: facilitator?.region ?? "",
     organization: facilitator?.organization ?? "",
     participant_count: facilitator?.participants ?? "",
+    how_far: monitorReach(ordered) ? monitorReachLabel(monitorReach(ordered)) : "",
     sequence: index + 1,
     local_time: formatLocal(row.occurred_at),
     utc_time: row.occurred_at,

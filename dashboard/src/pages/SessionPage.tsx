@@ -15,6 +15,8 @@ import {
   hospitalSourceLabel,
   localityOf,
   metaString,
+  monitorReach,
+  monitorReachLabel,
   outcomeLabel,
   sessionCsvRow,
   sessionPeople,
@@ -192,6 +194,9 @@ export function SessionPage() {
                 <Fact label="Actions" value={String(summary?.event_count ?? rows.length)} />
                 <Fact label="Steps reached" value={String(summary?.checkpoint_count ?? 0)} />
                 <Fact label="Last step" value={summary?.last_step ?? "—"} />
+                {monitorReach(rows) ? (
+                  <Fact label="How far they got" value={monitorReachLabel(monitorReach(rows))} />
+                ) : null}
                 <Fact label="Access" value={summary?.access ?? accessLabel(rows[0]?.delivery_context)} />
                 <Fact label="Device" value={summary?.device ?? rows[0]?.device_type ?? "—"} />
                 <Fact label="Environment" value={summary?.environment ?? "production"} />

@@ -8,6 +8,8 @@ import {
   eventLabel,
   metaNumber,
   metaString,
+  monitorReach,
+  monitorReachLabel,
   outcomeLabel,
   sessionFullReportRows,
   sessionPeople,
@@ -124,6 +126,11 @@ export function SessionReportPage() {
         <>
           <section className="mt-6 border border-line bg-card p-4">
             <h2 className="text-[11px] font-medium tracking-[0.14em] text-ink-soft uppercase">Facilitator</h2>
+            {monitorReach(rows) ? (
+              <p className="mt-3 text-sm text-ink">
+                How far they got: <span className="font-medium">{monitorReachLabel(monitorReach(rows))}</span>
+              </p>
+            ) : null}
             {facilitator ? (
               <dl className="mt-3 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 {facilitator.name ? <Fact label="Name" value={facilitator.name} /> : null}

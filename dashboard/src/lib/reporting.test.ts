@@ -8,6 +8,9 @@ import {
   hourMix,
   kpisFromSessions,
   eventLabel,
+  monitorReach,
+  monitorReachCounts,
+  monitorReachLabel,
   sessionFullReportRows,
   sessionLocalClock,
   sessionPeople,
@@ -361,5 +364,51 @@ describe("sessionPeople", () => {
     expect(report[1]?.participant_count).toBe(6);
     expect(report[1]?.hr).toBe(135);
     expect(report[1]?.session_id).toBe("L58SLS");
+    expect(report[1]?.how_far).toBe("Used the interactive monitor");
+    expect(monitorReach(rows)).toBe("used");
+  });
+});
+
+describe("monitorReach", () => {
+  function reach(id: string, action: string, session = "ROOM01") {
+    return event({
+      id,
+      session_id: session,
+      event_type: "case_checkpoint",
+      occurred_at: `2026-12-15T16:0${id.length}:00.000Z`,
+      metadata: { kind: "reach", action },
+    });
+  }
+
+  it("keeps the furthest point and counts each session once", () => {
+    const details = [reach("1", "facilitator_details", "ONLYFORM")];
+    const main = [
+      reach("2", "facilitator_details", "MAINONLY"),
+      reach("3", "main_screen", "MAINONLY"),
+    ];
+    const used = [
+      reach("4", "main_screen", "USEDONE"),
+      event({
+        id: "5",
+        session_id: "USEDONE",
+        event_type: "case_checkpoint",
+        occurred_at: "2026-12-15T16:05:00.000Z",
+        metadata: { kind: "monitor", action: "opened", deviceRole: "controller" },
+      }),
+    ];
+    expect(monitorReach(details)).toBe("facilitator_details");
+    expect(monitorReach(main)).toBe("main_screen");
+    expect(monitorReach(used)).toBe("used");
+    expect(monitorReachLabel(monitorReach(details))).toBe("Facilitator details only");
+    const counts = monitorReachCounts([
+      ...summarizeSessions(details),
+      ...summarizeSessions(main),
+      ...summarizeSessions(used),
+    ]);
+    expect(counts.map((row) => [row.label, row.n])).toEqual([
+      ["Facilitator details only", 1],
+      ["Main screen only", 1],
+      ["Used the interactive monitor", 1],
+    ]);
   });
 });

@@ -15,6 +15,9 @@ import { formatDuration, formatLocal, formatPercent, formatRange } from "../lib/
 import { useStudyFilters } from "../lib/FilterProvider";
 import {
   dash,
+  monitorReach,
+  monitorReachCounts,
+  monitorReachLabel,
   sessionCsvRow,
   siteCohorts,
   studyBrief,
@@ -95,6 +98,16 @@ export function CasePage() {
       sortValue: (r) => r.outcome,
       render: (r) => <OutcomeBadge outcome={r.outcome} />,
     },
+    ...(caseKey === "SimBox_Interactive_Monitor"
+      ? [
+          {
+            key: "reach",
+            header: "Reached",
+            sortValue: (r: SessionSummary) => monitorReachLabel(monitorReach(r.events)),
+            render: (r: SessionSummary) => monitorReachLabel(monitorReach(r.events)),
+          },
+        ]
+      : []),
     {
       key: "elapsed",
       header: "Duration",
@@ -202,6 +215,18 @@ export function CasePage() {
           Tracking health: {health.status}. {formatPercent(health.checkpointRate)} of sessions have checkpoints;{" "}
           {formatPercent(health.locatableRate)} are locatable.
         </p>
+      ) : null}
+
+      {caseKey === "SimBox_Interactive_Monitor" ? (
+        <div className="mb-4">
+          <CountTable
+            title="How far they got"
+            caption="Each session is counted once, at the furthest point reached. The main screen is the page after the facilitator details. Using the monitor means someone opened it or changed it."
+            rows={monitorReachCounts(sessions)}
+            empty="No interactive monitor sessions in this range."
+            nLabel="Sessions"
+          />
+        </div>
       ) : null}
 
       <StudyLedger
