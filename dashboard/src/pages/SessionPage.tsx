@@ -228,7 +228,7 @@ export function SessionPage() {
             <section className="mt-8">
               <h2 className="font-serif text-2xl text-ink">Facilitator</h2>
               <p className="mt-1 text-sm text-ink-soft">
-                Recorded before the monitor opened. Participants join with the same session code and are not listed here.
+                Recorded by the facilitator before the monitor opened. Participants only scan the QR code, so they are not listed here.
               </p>
               <div className="mt-4 overflow-x-auto border border-line">
                 <table className="w-full text-left text-sm">
