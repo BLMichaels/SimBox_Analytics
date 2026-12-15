@@ -106,12 +106,16 @@
 
   function deviceType() {
     try {
-      var w = window.innerWidth || 0;
-      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-      var noHover = window.matchMedia && window.matchMedia("(hover: none)").matches;
-      if (w > 0 && w < 768) return "mobile";
-      if ((coarse || noHover) && w > 0 && w < 1100) return "tablet";
-      if (w === 0) return "unknown";
+      var mq = function (q) {
+        return window.matchMedia && window.matchMedia(q).matches;
+      };
+      // A mouse or trackpad is a computer. Window width and a 1080-tall screen must not relabel it.
+      var computer = mq("(any-pointer: fine)") || mq("(pointer: fine)") || mq("(any-hover: hover)") || mq("(hover: hover)");
+      if (computer) return "desktop";
+      var shortSide = Math.min(window.screen.width || 0, window.screen.height || 0);
+      if (shortSide > 0 && shortSide < 700) return "mobile";
+      if (mq("(pointer: coarse)") || mq("(hover: none)")) return "tablet";
+      if (!shortSide) return "unknown";
       return "desktop";
     } catch (e) {
       return "unknown";
