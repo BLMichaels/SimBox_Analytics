@@ -498,8 +498,15 @@ export function sessionWideCsvRow(
 }
 
 export function sessionCsvRow(s: SessionSummary): Record<string, string | number | null> {
+  const facilitator = sessionPeople(s.events)[0];
   return {
     session_id: s.session_id,
+    facilitator_name: facilitator?.name ?? "",
+    facilitator_email: facilitator?.email ?? "",
+    facilitator_city: facilitator?.city ?? "",
+    facilitator_state: facilitator?.region ?? "",
+    organization: facilitator?.organization ?? "",
+    participant_count: facilitator?.participants ?? "",
     case_name: s.case_name,
     case_key: s.case_key,
     started_local: formatLocal(s.started_at),
@@ -561,7 +568,61 @@ export function eventCsvRow(
     hospital_confidence: metaString(r, "hospitalConfidence"),
     network_org: metaString(r, "networkOrg"),
     environment: metaString(r, "environment") || "production",
+    facilitator_name: metaString(r, "personName"),
+    facilitator_email: metaString(r, "personEmail"),
+    facilitator_city: metaString(r, "personCity"),
+    facilitator_state: metaString(r, "personRegion"),
+    organization: organizationLine(r),
+    participant_count: metaNumber(r, "participantCount"),
+    rhythm: metaString(r, "rhythm"),
+    hr: metaNumber(r, "hr"),
+    spo2: metaNumber(r, "spo2"),
+    systolic: metaNumber(r, "sys"),
+    diastolic: metaNumber(r, "dia"),
+    rr: metaNumber(r, "rr"),
+    etco2: metaNumber(r, "etco2"),
+    temp_f: metaNumber(r, "tempF"),
+    preset: metaString(r, "preset"),
+    step_name: metaString(r, "stepName"),
+    alarm: metaString(r, "alarm"),
+    device_role: metaString(r, "deviceRole"),
   };
+}
+
+/** One row per recorded action, with the facilitator repeated so the file stands alone. */
+export function sessionFullReportRows(events: CaseEventRecord[]): Record<string, string | number | null>[] {
+  const ordered = [...events].sort((a, b) => a.occurred_at.localeCompare(b.occurred_at));
+  const facilitator = sessionPeople(ordered)[0];
+  return ordered.map((row, index) => ({
+    session_id: row.session_id,
+    case_name: row.cases?.display_name ?? "",
+    case_key: row.cases?.case_key ?? "",
+    facilitator_name: facilitator?.name ?? "",
+    facilitator_email: facilitator?.email ?? "",
+    facilitator_city: facilitator?.city ?? "",
+    facilitator_state: facilitator?.region ?? "",
+    organization: facilitator?.organization ?? "",
+    participant_count: facilitator?.participants ?? "",
+    sequence: index + 1,
+    local_time: formatLocal(row.occurred_at),
+    utc_time: row.occurred_at,
+    elapsed_seconds: row.elapsed_seconds,
+    action: eventLabel(row.event_type, row),
+    detail: stepLine(row),
+    rhythm: metaString(row, "rhythm"),
+    hr: metaNumber(row, "hr"),
+    spo2: metaNumber(row, "spo2"),
+    systolic: metaNumber(row, "sys"),
+    diastolic: metaNumber(row, "dia"),
+    rr: metaNumber(row, "rr"),
+    etco2: metaNumber(row, "etco2"),
+    temp_f: metaNumber(row, "tempF"),
+    preset: metaString(row, "preset"),
+    step_name: metaString(row, "stepName"),
+    alarm: metaString(row, "alarm"),
+    device_role: metaString(row, "deviceRole") || row.device_type || "",
+    access: accessLabel(row.delivery_context),
+  }));
 }
 
 export type DurationMode = "all" | "completed" | "exited";

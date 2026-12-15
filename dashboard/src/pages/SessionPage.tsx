@@ -149,6 +149,14 @@ export function SessionPage() {
               Open case dossier
             </button>
           ) : null}
+          <button
+            type="button"
+            className="bg-ink px-3 py-1.5 text-sm text-card"
+            onClick={() => navigate(`/sessions/${encodeURIComponent(sessionId)}/report`)}
+            disabled={rows.length === 0}
+          >
+            View full report
+          </button>
           <button type="button" className="border border-line bg-card px-3 py-1.5 text-sm" onClick={exportSession} disabled={!summary}>
             Export session row
           </button>

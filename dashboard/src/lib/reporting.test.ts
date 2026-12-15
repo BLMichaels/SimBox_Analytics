@@ -8,6 +8,7 @@ import {
   hourMix,
   kpisFromSessions,
   eventLabel,
+  sessionFullReportRows,
   sessionLocalClock,
   sessionPeople,
   sessionTimeline,
@@ -353,5 +354,12 @@ describe("sessionPeople", () => {
     expect(eventLabel("case_checkpoint", rows[0]!)).toBe("Person registered");
     expect(eventLabel("case_checkpoint", rows[1]!)).toBe("Simulation started");
     expect(stepLine(rows[1]!)).toContain("HR 135");
+    const report = sessionFullReportRows(rows);
+    expect(report).toHaveLength(2);
+    expect(report[1]?.facilitator_email).toBe("ada@hospital.org");
+    expect(report[1]?.organization).toBe("Boston Children's");
+    expect(report[1]?.participant_count).toBe(6);
+    expect(report[1]?.hr).toBe(135);
+    expect(report[1]?.session_id).toBe("L58SLS");
   });
 });

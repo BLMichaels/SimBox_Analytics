@@ -9,6 +9,7 @@ import { HelpPage } from "./pages/HelpPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MapPage } from "./pages/MapPage";
 import { SessionPage } from "./pages/SessionPage";
+import { SessionReportPage } from "./pages/SessionReportPage";
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/map" element={<MapPage />} />
         <Route path="/sessions/:sessionId" element={<SessionPage />} />
+        <Route path="/sessions/:sessionId/report" element={<SessionReportPage />} />
         <Route path="/cases/:caseKey" element={<CasePage />} />
         <Route path="/cases" element={<CasesPage />} />
         <Route path="/access" element={<AccessPage />} />

@@ -24,7 +24,7 @@ export function AppShell() {
         Skip to content
       </a>
       <div className="flex min-h-svh flex-col lg:flex-row">
-        <aside className="border-b border-line bg-ink text-paper lg:w-60 lg:border-b-0 lg:border-r lg:border-line">
+        <aside className="border-b border-line bg-ink text-paper print:hidden lg:w-60 lg:border-b-0 lg:border-r lg:border-line">
           <div className="px-5 py-5">
             <p className="font-serif text-xl font-semibold tracking-tight text-card">SimBox</p>
             <p className="mt-1 text-xs uppercase tracking-[0.14em] text-paper-2">
@@ -64,7 +64,7 @@ export function AppShell() {
           </div>
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3 lg:hidden">
+          <header className="flex items-center justify-between border-b border-line bg-card px-4 py-3 print:hidden lg:hidden">
             <p className="truncate text-sm text-ink-soft">{adminName || user?.email}</p>
             <button
               type="button"
