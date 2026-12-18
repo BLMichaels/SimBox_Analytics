@@ -356,6 +356,15 @@ describe("sessionPeople", () => {
     expect(people[0]?.participants).toBe(6);
     expect(eventLabel("case_checkpoint", rows[0]!)).toBe("Person registered");
     expect(eventLabel("case_checkpoint", rows[1]!)).toBe("Simulation started");
+    const pressed = event({
+      id: "r3",
+      session_id: "L58SLS",
+      event_type: "case_checkpoint",
+      occurred_at: "2026-12-15T15:02:00.000Z",
+      metadata: { kind: "monitor", action: "control", control: "hr", direction: "up", hr: 136, rhythm: "sinus" },
+    });
+    expect(eventLabel("case_checkpoint", pressed)).toBe("Raised HR");
+    expect(stepLine(pressed)).toContain("HR 136");
     expect(stepLine(rows[1]!)).toContain("HR 135");
     const report = sessionFullReportRows(rows);
     expect(report).toHaveLength(2);

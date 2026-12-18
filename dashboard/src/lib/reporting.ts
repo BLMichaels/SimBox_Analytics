@@ -11,6 +11,66 @@ export function metaNumber(row: CaseEventRecord, key: string): number | null {
   return typeof v === "number" && Number.isFinite(v) ? v : null;
 }
 
+function controlName(key: string): string {
+  const names: Record<string, string> = {
+    hr: "HR",
+    spo2: "SpO2",
+    sys: "systolic pressure",
+    dia: "diastolic pressure",
+    rr: "respiratory rate",
+    etco2: "EtCO2",
+    temp: "temperature",
+    rhythm: "rhythm",
+    alarmMode: "alarm mode",
+    alarmLevel: "alarm level",
+    alarmText: "alarm text",
+    transition: "transition time",
+    sweep: "sweep speed",
+    "show.pleth": "pleth display",
+    "show.co2": "CO2 display",
+    "show.nibp": "NIBP display",
+    "show.rr": "respiratory rate display",
+    "show.temp": "temperature display",
+  };
+  return names[key] || key.replace(/\./g, " ");
+}
+
+export function monitorActionLabel(row: CaseEventRecord): string {
+  const action = metaString(row, "action");
+  const control = metaString(row, "control");
+  if (action === "control") {
+    const name = controlName(control);
+    const dir = metaString(row, "direction");
+    if (dir === "up") return `Raised ${name}`;
+    if (dir === "down") return `Lowered ${name}`;
+    return name ? `Changed ${name}` : "Changed a control";
+  }
+  if (action === "step") {
+    const act = metaString(row, "stepAct");
+    if (act === "go") return "Went to step";
+    if (act === "save") return "Saved a step";
+    if (act === "update") return "Updated a step";
+    if (act === "del") return "Deleted a step";
+    if (act === "up") return "Moved a step up";
+    if (act === "down") return "Moved a step down";
+    return "Case step";
+  }
+  if ((action === "vitals" || action === "standby") && control) return `Set ${controlName(control)}`;
+  if (action === "simulation_started") return "Simulation started";
+  if (action === "vitals") return "Monitor updated";
+  if (action === "standby") return "Monitor on standby";
+  if (action === "preset") return "Preset chosen";
+  if (action === "rhythm") return "Rhythm changed";
+  if (action === "nibp") return "NIBP cycled";
+  if (action === "silence") return "Alarms silenced";
+  if (action === "alarm") return "Alarm changed";
+  if (action === "apply") return "Applied changes";
+  if (action === "live") return metaNumber(row, "liveOn") === 0 ? "Turned live updates off" : "Turned live updates on";
+  if (action === "opened") return "Screen opened";
+  if (action === "exited") return "Left the monitor";
+  return "Monitor action";
+}
+
 export function eventLabel(type: string, row?: CaseEventRecord): string {
   if (row && (type === "case_checkpoint" || type === "case_started" || type === "case_exited")) {
     const kind = metaString(row, "kind");
@@ -24,20 +84,7 @@ export function eventLabel(type: string, row?: CaseEventRecord): string {
       if (action === "used") return "Used the monitor";
       return "Reached a screen";
     }
-    if (kind === "monitor") {
-      const action = metaString(row, "action");
-      if (action === "simulation_started") return "Simulation started";
-      if (action === "vitals") return "Monitor updated";
-      if (action === "standby") return "Monitor on standby";
-      if (action === "preset") return "Preset chosen";
-      if (action === "rhythm") return "Rhythm changed";
-      if (action === "step") return "Case step";
-      if (action === "nibp") return "NIBP cycled";
-      if (action === "silence") return "Alarms silenced";
-      if (action === "opened") return "Screen opened";
-      if (action === "exited") return "Left the monitor";
-      return "Monitor action";
-    }
+    if (kind === "monitor") return monitorActionLabel(row);
   }
   switch (type) {
     case "case_started":
@@ -185,6 +232,10 @@ const MONITOR_USE_ACTIONS = new Set([
   "step",
   "nibp",
   "silence",
+  "control",
+  "alarm",
+  "apply",
+  "live",
   "used",
 ]);
 
@@ -246,26 +297,15 @@ export function stepLine(row: CaseEventRecord): string {
   }
   if (kind === "monitor") {
     const action = metaString(row, "action");
-    const labels: Record<string, string> = {
-      simulation_started: "Simulation started",
-      vitals: "Vitals",
-      standby: "Standby",
-      preset: "Preset",
-      rhythm: "Rhythm",
-      step: "Case step",
-      nibp: "NIBP",
-      silence: "Alarms silenced",
-      opened: "Opened",
-      exited: "Left",
-    };
-    const bits = [labels[action] || action || "Monitor"];
+    const bits = [monitorActionLabel(row)];
     const preset = metaString(row, "preset");
     const rhythm = metaString(row, "rhythm");
     const stepName = metaString(row, "stepName");
-    const stepAct = metaString(row, "stepAct");
+    const choice = metaString(row, "choice");
     if (preset) bits.push(preset);
-    if (rhythm) bits.push(rhythm);
-    if (action === "vitals" || action === "simulation_started" || action === "standby") {
+    if (rhythm && action !== "control") bits.push(rhythm);
+    if (choice) bits.push(choice);
+    if (action === "vitals" || action === "simulation_started" || action === "standby" || action === "control" || action === "apply" || action === "rhythm" || action === "preset" || action === "nibp" || action === "alarm") {
       const hr = metaNumber(row, "hr");
       const spo2 = metaNumber(row, "spo2");
       const sys = metaNumber(row, "sys");
@@ -280,7 +320,7 @@ export function stepLine(row: CaseEventRecord): string {
       if (etco2 != null) bits.push(`EtCO2 ${etco2}`);
       if (temp != null) bits.push(`${temp}°F`);
     }
-    if (stepName) bits.push(stepAct ? `${stepAct}: ${stepName}` : stepName);
+    if (stepName) bits.push(stepName);
     const who = metaString(row, "personEmail");
     if (who) bits.push(who);
     return bits.join(" · ");

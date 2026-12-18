@@ -154,7 +154,7 @@ export function SessionReportPage() {
           <section className="mt-8">
             <h2 className="font-serif text-2xl text-ink">What happened</h2>
             <p className="mt-1 text-sm text-ink-soft">
-              Every recorded action in order, including monitor changes when this was an interactive monitor session.
+              Every recorded action in order. For an interactive monitor session, each button is its own row, followed by the vitals at that moment.
             </p>
             <div className="mt-4 overflow-x-auto border border-line">
               <table className="w-full text-left text-sm">
